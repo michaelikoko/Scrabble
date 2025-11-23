@@ -1,0 +1,41 @@
+{
+  "name": "scrabble-backend",
+  "version": "1.0.0",
+  "description": "Scrabble game backend",
+  "license": "ISC",
+  "author": "Michael Ikoko",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "tsc": "tsc",
+    "dev": "cross-env NODE_ENV=development tsx --watch index.ts",
+    "start": "cross-env NODE_ENV=production node build/index.js",
+    "build": "tsc",
+    "eslint": "eslint",
+    "eslint:fix": "eslint --fix",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier",
+    "check": "prettier --write . && eslint --fix"
+  },
+  "dependencies": {
+    "cross-env": "^10.1.0",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "mongoose": "^8.19.3",
+    "morgan": "^1.10.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@types/dotenv": "^6.1.1",
+    "@types/eslint__js": "^8.42.3",
+    "@types/express": "^5.0.5",
+    "@types/morgan": "^1.9.10",
+    "@types/node": "^24.10.0",
+    "eslint": "^9.39.1",
+    "prettier": "^3.6.2",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.4"
+  }
+}

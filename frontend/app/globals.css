@@ -1,0 +1,44 @@
+@import 'tailwindcss';
+@plugin "daisyui";
+
+@plugin "daisyui/theme" {
+  name: 'light';
+  --color-primary: #2e6f40;
+  --color-primary-content: #f0f7f3;
+  --color-secondary: #d26570;
+  --color-secondary-content: #fdf5f6;
+  --color-accent: #ffe6a8;
+  --color-accent-content: #2a2733;
+  --color-neutral: #4a4a4a;
+  --color-neutral-content: #ffffff;
+  --color-base-100: #e3e1ea;
+  --color-base-200: #ceccd5;
+  --color-base-300: #b9b7c0;
+  --color-base-content: #18151e;
+}
+
+@plugin "daisyui/theme" {
+  name: 'dark';
+  --color-primary: #2e6f40;
+  --color-primary-content: #f0f7f3;
+  --color-secondary: #d26570;
+  --color-secondary-content: #fdf5f6;
+  --color-accent: #ffe6a8;
+  --color-accent-content: #2a2733;
+  --color-neutral: #2d2a33;
+  --color-neutral-content: #e3e1ea;
+  --color-base-300: #18151e;
+  --color-base-200: #2d2a33;
+  --color-base-100: #423f48;
+  --color-base-content: #e3e1ea;
+}
+
+/*@custom-variant dark (&:is(.dark *));*/
+@custom-variant dark (&:where([data-theme=dark] *));
+
+body {
+  -webkit-user-select: none; /* Safari */
+  -moz-user-select: none; /* Firefox */
+  -ms-user-select: none; /* Internet Explorer/Edge */
+  user-select: none; /* Standard syntax */
+}
