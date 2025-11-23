@@ -29,7 +29,7 @@ export default function Page() {
         <div>
           <GameBoard
             squares={gameStates.squares}
-            onCellClick={gameHandlers.handlePlaceTileOnBoard}
+            placeTile={gameHandlers.handlePlaceTileOnBoard}
           />
           <GameRack
             tiles={
@@ -42,11 +42,13 @@ export default function Page() {
             toggleSelectedTile={gameHandlers.handleToggleSelectedTile}
             selectedTile={gameStates.selectedTile}
             areTherePendingTiles={gameStates.pendingTiles.length > 0}
+            changleBlankTileLetter={gameHandlers.changeSelectedLetterForBlankTile}
           />
           <GameControls
             submitWord={gameHandlers.handleSubmitWord}
             isTileOnBoard={gameStates.pendingTiles.length > 0}
             passTurn={gameHandlers.handlePassTurn}
+            swapTiles={gameHandlers.handleSwapTiles}
           />
         </div>
 

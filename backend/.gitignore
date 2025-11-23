@@ -1,55 +1,56 @@
-# .gitignore for an Express (Node.js) app
-
-# Node dependencies
-node_modules/
-
-# Environment files
-.env
-.env.local
-.env.*.local
+# compiled output
+/dist
+/node_modules
+/build
 
 # Logs
-logs/
+logs
 *.log
 npm-debug.log*
+pnpm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-pnpm-debug.log*
+lerna-debug.log*
 
-# Runtime files
-pids/
+# OS
+.DS_Store
+
+# Tests
+/coverage
+/.nyc_output
+
+# IDEs and editors
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# IDE - VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# dotenv environment variable files
+.env
+.env.development.local
+.env.test.local
+.env.production.local
+.env.local
+
+# temp directory
+.temp
+.tmp
+
+# Runtime data
+pids
 *.pid
 *.seed
 *.pid.lock
 
-# Coverage and test output
-coverage/
-.nyc_output/
-
-# Build / output folders
-dist/
-build/
-tmp/
-temp/
-.cache/
-
-# Editor / OS files
-.vscode/
-.idea/
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-.DS_Store
-Thumbs.db
-
-# Tool caches
-.parcel-cache/
-.eslintcache
-
-# Uploaded files / runtime artifacts
-uploads/
-swagger-ui/
-
-# Docker overrides (local)
-docker-compose.override.yml
+# Diagnostic reports (https://nodejs.org/api/report.html)
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json

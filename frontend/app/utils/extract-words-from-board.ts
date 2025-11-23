@@ -24,7 +24,7 @@ function extractWordInDirection(
     let changingColRight: number = startPosition.col + 1 // Start from the next col just after the starting column and move rightwards
     const rightTiles: ExtractedWord['tiles'] = []
     let suffix: string = '' // Words that form after the tile letter
-    while (changingColRight <= 14) {
+    while (changingColRight <= 15) {
       const tile: Tile | null =
         board[constantRow - 1][changingColRight - 1].currentTile
       if (tile === null) {
@@ -53,7 +53,7 @@ function extractWordInDirection(
     let changingColLeft: number = startPosition.col - 1 // Start from the col just before the starting column and move leftwards
     const leftTiles: ExtractedWord['tiles'] = []
     let prefix: string = '' // Words that form before the tile letter
-    while (changingColLeft >= 0) {
+    while (changingColLeft >= 1) {
       const tile: Tile | null =
         board[constantRow - 1][changingColLeft - 1].currentTile
       if (tile === null) {
@@ -103,7 +103,7 @@ function extractWordInDirection(
     let changingRowDown: number = startPosition.row + 1 // Start from the next row just below the starting row and move downwards
     const downTiles: ExtractedWord['tiles'] = []
     let suffix: string = '' // Words that form after the tile letter
-    while (changingRowDown <= 14) {
+    while (changingRowDown <= 15) {
       const tile: Tile | null =
         board[changingRowDown - 1][constantCol - 1].currentTile
       if (tile === null) {
@@ -132,7 +132,7 @@ function extractWordInDirection(
     let changingRowUp: number = startPosition.row - 1 // Start from the col just above the starting row and move upwards
     const upTiles: ExtractedWord['tiles'] = []
     let prefix: string = '' // Words that form before the tile letter
-    while (changingRowUp >= 0) {
+    while (changingRowUp >= 1) {
       const tile: Tile | null =
         board[changingRowUp - 1][constantCol - 1].currentTile
       if (tile === null) {
@@ -185,7 +185,6 @@ export  default function extractWordsFromBoard(
   isFirstMove: boolean
 ): ExtractedWord[] {
   /* Extract all words formed on the board after placing the tiles */
-
   const extractedWords: ExtractedWord[] = []
   if (tilesPlaced.length === 0) return []
 
@@ -218,7 +217,7 @@ export  default function extractWordsFromBoard(
       if (a.row !== b.row) return a.row - b.row // Sort by row first
       return a.col - b.col // Then by column
     })
-    const rowSet: Set<number> = new Set<number>() // Sets don't allow duplicate values
+    const rowSet: Set<number> = new Set<number>()
     const colSet: Set<number> = new Set<number>()
     tilesPlaced.forEach((tile) => {
       rowSet.add(tile.row)

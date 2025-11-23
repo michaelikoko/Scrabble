@@ -4,10 +4,10 @@ import { BoardCell } from '../types'
 
 interface GameBoardProps {
   squares: BoardCell[][]
-  onCellClick: (row: number, col: number) => void
+  placeTile: (row: number, col: number) => void
 }
 
-export default function GameBoard({ squares, onCellClick }: GameBoardProps) {
+export default function GameBoard({ squares, placeTile }: GameBoardProps) {
   return (
     <div className="bg-base-300 rounded-lg shadow-lg p-2">
       <div className="flex gap-1 mb-1 ml-8">
@@ -36,7 +36,7 @@ export default function GameBoard({ squares, onCellClick }: GameBoardProps) {
                     key={colIndex}
                     onClick={() => {
                       if (cell.currentTile === null) {
-                        onCellClick(cell.row, cell.col)
+                        placeTile(cell.row, cell.col)
                       }
                     }}
                   >

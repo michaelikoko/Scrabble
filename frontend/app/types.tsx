@@ -71,6 +71,12 @@ export type DoubleLetterType = typeof DoubleLetter
 export type TripleLetterType = typeof TripleLetter
 export type NormalLetterType = typeof NormalLetter
 
+export interface Tile {
+  letter: string
+  value: number
+  id: string
+}
+
 export interface BoardCell {
   type:
     | TripleWordType
@@ -90,14 +96,6 @@ export interface TileWithPosition {
   tile: Tile
 }
 
-export interface Tile {
-  letter: string
-  value: number
-  id: string
-}
-
-export type CurrentTurn = 'USER' | 'OPPONENT'
-
 export interface ExtractedWordTile extends TileWithPosition {
   isNew: boolean
 }
@@ -108,3 +106,5 @@ export interface ExtractedWord {
   direction: 'HORIZONTAL' | 'VERTICAL'
   isMainWord: boolean
 }
+
+export type CurrentTurn = 'USER' | 'OPPONENT'

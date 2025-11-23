@@ -107,7 +107,7 @@ function checkConnectivity(
       ]
 
       for (const pos of postionsToCheck) {
-        if (pos.row >= 0 && pos.row <= 14 && pos.col >= 0 && pos.col <= 14) {
+        if (pos.row >= 1 && pos.row <= 15 && pos.col >= 1 && pos.col <= 15) {
           // It is within board bounds - (15 x 15) grid
           // Check if there's an existing tile
           const tileInThisPosition: Tile | null =
