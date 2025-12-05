@@ -8,41 +8,109 @@ import extractWordsFromBoard from "../utils/extract-words-from-board"
 import allTiles from "../utils/all-tiles"
 import { calculateScore } from "../utils/calculate-score"
 import { isBlankTile } from "../utils/misc"
+import { validateWords } from "../actions/dictionary"
+import { toast } from 'react-hot-toast'
 
 export default function useGameState() {
-
     // STATE DEFINTIONS --> Use a state library later
     const [squares, setSquares] = useState<BoardCell[][]>(generateGameGrid()) // Game board state
-    const [tileBag, setTileBag] = useState<Tile[]>([]) 
-    const [userTiles, setUserTiles] = useState<Tile[]>([]) 
-    const [opponentTiles, setOpponentTiles] = useState<Tile[]>([]) 
+    const [tileBag, setTileBag] = useState<Tile[]>([])
+    const [userTiles, setUserTiles] = useState<Tile[]>([])
+    const [opponentTiles, setOpponentTiles] = useState<Tile[]>([])
 
     const [userScore, setUserScore] = useState<number>(0)
     const [opponentScore, setOpponentScore] = useState<number>(0)
 
+    const [isValidatingWords, setIsValidatingWords] = useState<boolean>(false)
+    const [isRetrievingState, setIsRetrievingState] = useState<boolean>(false)
+
     // I MIGHT CHANGE FROM USING THIS TO CREATING AN ARRAY THAT HAS HISTORY OF MOVES AND CHECKING THE LENGTH INSTEAD
-    const [isFirstMove, setIsFirstMove] = useState<boolean>(true) 
+    const [isFirstMove, setIsFirstMove] = useState<boolean>(true)
 
     const [selectedTile, setSelectedTile] = useState<Tile['id']>() // Currently selected tile by the user
     const [pendingTiles, setPendingTiles] = useState<TileWithPosition[]>([]) // Tiles placed on the board but not yet confirmed
 
     const [currentTurn, setCurrentTurn] = useState<CurrentTurn>('USER') // Current turn state - RANDOMIZE THE INITIAL TURN LATER
 
+    // Toasts
+    const errorNotify = (message: string) => toast.error(message)
+    const successNotify = (message: string) => toast.success(message)
+    const infoNotify = (message: string) => toast(message)
+
     useEffect(() => {
         // Initialize tile bag and draw initial user tiles
         // Make sure every state of the game is reset here
+        setIsRetrievingState(true)
 
-        const { drawnTiles: initialDrawnTiles, remainingTileBag: initialTileBag } = shuffleAndDrawTiles(allTiles, 14) // Draw initial 7 tiles for user
-        setTileBag(initialTileBag)
-        setUserTiles(initialDrawnTiles.slice(0, 7))
-        setOpponentTiles(initialDrawnTiles.slice(7, 14))
+        setTimeout(() => {
+            const savedState = loadGameStateFromLocalStorage()
+            if (savedState) {
+                infoNotify('Saved game state found')
+
+                setSquares(savedState.squares)
+                setUserTiles(savedState.userTiles)
+                setOpponentTiles(savedState.opponentTiles)
+                setTileBag(savedState.tileBag)
+                setUserScore(savedState.userScore)
+                setOpponentScore(savedState.opponentScore)
+                setIsFirstMove(savedState.isFirstMove)
+                setCurrentTurn(savedState.currentTurn)
+                setPendingTiles(savedState.pendingTiles)
+            } else {
+                infoNotify('No saved game state found, starting a new game.')
+
+                const { drawnTiles: initialDrawnTiles, remainingTileBag: initialTileBag } = shuffleAndDrawTiles(allTiles, 14) // Draw initial 7 tiles for user
+                setTileBag(initialTileBag)
+                setUserTiles(initialDrawnTiles.slice(0, 7))
+                setOpponentTiles(initialDrawnTiles.slice(7, 14))
+                setSquares(generateGameGrid())
+                setUserScore(0)
+                setOpponentScore(0)
+                setIsFirstMove(true)
+                setCurrentTurn('USER')
+                setPendingTiles([])
+            }
+            setIsRetrievingState(false)
+        }, 100) // Ensure loading state is visible
     }, [])
 
+    useEffect(() => {
+        function saveGameStateToLocalStorage() {
+            /* Save the current game state to local storage */
+            const gameState = {
+                squares,
+                userTiles,
+                opponentTiles,
+                tileBag,
+                userScore,
+                opponentScore,
+                isFirstMove,
+                currentTurn,
+                pendingTiles
+            }
+            console.log("Saving game state:", gameState)
+            if (opponentScore + userScore === 0 && isFirstMove && pendingTiles.length === 0 && tileBag.length === 0 && opponentTiles.length === 0 && userTiles.length === 0) {
+                console.log("Initial game state, not saving.")
+                //localStorage.removeItem('scrabbleGameState')
+                return
+            }
+            localStorage.setItem('scrabbleGameState', JSON.stringify(gameState))
+        }
+        saveGameStateToLocalStorage()
+    }, [currentTurn, userScore, opponentScore, squares, tileBag, userTiles, opponentTiles, pendingTiles, isFirstMove])
+
+
+
+    function loadGameStateFromLocalStorage() {
+        /* Load the game state from local storage */
+        const savedState = localStorage.getItem('scrabbleGameState')
+        return savedState ? JSON.parse(savedState) : null
+    }
 
     // FUNCTIONS TO MANAGE GAME STATE
     function drawNextTiles(count: number) {
         /* Draw tiles from the tile bag to the user's rack */
-        if (tileBag.length === 0) return 
+        if (tileBag.length === 0) return
         const { drawnTiles, remainingTileBag } = shuffleAndDrawTiles(tileBag, count)
         setTileBag(remainingTileBag)
         if (currentTurn === 'USER') {
@@ -74,7 +142,7 @@ export default function useGameState() {
         }
         if (tileIndex === -1) return
 
-        let tileToPlace: Tile 
+        let tileToPlace: Tile
         if (currentTurn === 'USER') {
             tileToPlace = userTiles[tileIndex]
         } else {
@@ -121,6 +189,7 @@ export default function useGameState() {
 
     function handleShuffleTiles() {
         /* Shuffle the tiles based on the current turn*/
+        infoNotify('Shuffling tiles')
         if (currentTurn === 'USER') {
             const { drawnTiles } = shuffleAndDrawTiles(userTiles, userTiles.length)
             setUserTiles(drawnTiles)
@@ -172,7 +241,7 @@ export default function useGameState() {
         if (currentTurn === 'USER') {
             setUserTiles((prevUserTiles) => {
                 const returnedTiles = pendingTiles.map((pt) => {
-                    if(isBlankTile(pt.tile.id)) {
+                    if (isBlankTile(pt.tile.id)) {
                         // Reset blank tile letter
                         return {
                             letter: '',
@@ -208,6 +277,7 @@ export default function useGameState() {
 
     function handlePassTurn() {
         /* Handle passing the turn without making a move */
+        infoNotify('Passing turn to opponent')
         handleReturnTilesToRack()
         changeTurn()
     }
@@ -219,6 +289,7 @@ export default function useGameState() {
         - change turn
         Currently I swap all tiles. Later, allow user to select which tiles to swap
         */
+        infoNotify('Swapping tiles and passing turn')
         if (currentTurn === 'USER') {
             const tilesToSwap = userTiles.map(tile => {
                 // Reset blank tiles to have no letter
@@ -232,8 +303,8 @@ export default function useGameState() {
                 return tile
             })
             const { drawnTiles, remainingTileBag } = shuffleAndDrawTiles(tileBag, tilesToSwap.length)
-            setTileBag([...remainingTileBag, ...tilesToSwap]) 
-            setUserTiles(drawnTiles) 
+            setTileBag([...remainingTileBag, ...tilesToSwap])
+            setUserTiles(drawnTiles)
         } else {
             const tilesToSwap = opponentTiles.map(tile => {
                 // Reset blank tiles to have no letter
@@ -247,56 +318,74 @@ export default function useGameState() {
                 return tile
             })
             const { drawnTiles, remainingTileBag } = shuffleAndDrawTiles(tileBag, tilesToSwap.length)
-            setTileBag([...remainingTileBag, ...tilesToSwap]) 
-            setOpponentTiles(drawnTiles) 
+            setTileBag([...remainingTileBag, ...tilesToSwap])
+            setOpponentTiles(drawnTiles)
         }
         changeTurn()
     }
 
-    function handleSubmitWord() {
+    async function handleSubmitWord() {
         try {
+            setIsValidatingWords(true)
             const isPlacementValid: boolean = validateTilePlacement(squares, pendingTiles, isFirstMove)
+
             if (!isPlacementValid) throw new Error('Tile placement is invalid according to game rules.')
-            alert('Tile placement is valid!')
-        
-            console.log('extracting tiles')
+            //alert('Tile placement is valid!')
+
+            //console.log('extracting tiles')
             const extractedWords = extractWordsFromBoard(squares, pendingTiles, isFirstMove)
-            console.log('Extracted Words:', extractedWords)
-            // Do dictionary validation here later
+            //console.log('Extracted Words:', extractedWords)
+
+            // Dictionary validation
+
+            const { invalidWords, isValid, validWords } = await validateWords(extractedWords.map(w => w.word))
+            if (!isValid) throw new Error(`The following words are invalid: ${invalidWords.join(', ')}`);
+
+            successNotify(`All words are valid!: ${validWords.join(', ')}`)
+
+            //toast.success(`All words are played: ${extractedWords.map(w => w.word).join(', ')}`)
+            //alert(`All words are valid: ${validWords.join(', ')}`)
 
             let score = extractedWords.reduce((total, word) => total + calculateScore(word), 0)
-            console.log('Score for this turn:', score)
+            //console.log('Score for this turn:', score)
 
             if (currentTurn === 'USER') {
-               if (pendingTiles.length === 7) {
-                console.log('BINGO')
-                score += 50
-               }
+                if (pendingTiles.length === 7) {
+                    //console.log('BINGO')
+                    score += 50
+                    successNotify('BINGO! 50 bonus points awarded!')
+                }
                 setUserScore((prevScore) => prevScore + score)
             }
             else {
-               if (pendingTiles.length === 7) {
-                console.log('BINGO')
-                score += 50
-               }
+                if (pendingTiles.length === 7) {
+                    //console.log('BINGO')
+                    score += 50
+                    successNotify('BINGO! 50 bonus points awarded!')
+                }
                 setOpponentScore((prevScore) => prevScore + score)
             }
 
-            
-            if (isFirstMove) setIsFirstMove(false) 
-            drawNextTiles(pendingTiles.length) 
-            setPendingTiles([]) 
-            changeTurn() 
-            
+
+            if (isFirstMove) setIsFirstMove(false)
+            drawNextTiles(pendingTiles.length)
+            setPendingTiles([])
+            changeTurn()
+
         } catch (error) {
             console.log(error)
             if (error instanceof Error) {
-                alert(`Invalid tile placement: ${error.message}`)
-                return
+                errorNotify(error.message)
+            } else {
+                errorNotify('Something went wrong during tile placement validation')
             }
-            console.error('Unknown error during tile placement validation')
+            //errorNotify('You will lose your turn.')
+            //handleReturnTilesToRack()
+            //changeTurn()
+            //console.error('Unknown error during tile placement validation')
+        } finally {
+            setIsValidatingWords(false)
         }
-
     }
 
 
@@ -304,7 +393,7 @@ export default function useGameState() {
         /* Change the selected letter for a blank tile currently selected */
         console.log('Changing letter for tile:', selectedTile, 'to letter:', letter)
         if (!selectedTile) return
-        if (!isBlankTile(selectedTile)) return 
+        if (!isBlankTile(selectedTile)) return
         let tileToChange: Tile
         console.log('Current turn:', currentTurn)
         if (currentTurn === 'USER') {
@@ -346,7 +435,9 @@ export default function useGameState() {
             pendingTiles,
             currentTurn,
             userScore,
-            opponentScore
+            opponentScore,
+            isValidatingWords,
+            isRetrievingState
         },
         gameHandlers: {
             handlePlaceTileOnBoard,
