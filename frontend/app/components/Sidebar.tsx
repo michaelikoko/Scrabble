@@ -1,9 +1,12 @@
 'use client'
 import { BookOpenText, Gamepad2, LogIn, Moon, Puzzle } from 'lucide-react'
 import { useTheme } from 'next-themes'
+import { usePathname } from 'next/navigation'
+import Link from 'next/link'
 
 export default function Sidebar({ children }: { children: React.ReactNode }) {
   const { theme, setTheme } = useTheme()
+  const pathname = usePathname()
 
   function toggleTheme() {
     if (theme === 'dark') setTheme('light')
@@ -14,7 +17,6 @@ export default function Sidebar({ children }: { children: React.ReactNode }) {
     <div className="drawer lg:drawer-open">
       <input id="my-drawer-4" type="checkbox" className="drawer-toggle" />
       <div className="drawer-content">
-        {/* Navbar */}
         <nav className="navbar w-full bg-base-100">
           <label
             htmlFor="my-drawer-4"
@@ -37,9 +39,8 @@ export default function Sidebar({ children }: { children: React.ReactNode }) {
               <path d="M14 10l2 2l-2 2"></path>
             </svg>
           </label>
-         {/* <div className="px-4 font-bold">SCRABBLE</div>*/}
+          {/* <div className="px-4 font-bold">SCRABBLE</div>*/}
         </nav>
-        {/* Page content here */}
         <div className="p-4">{children}</div>
       </div>
 
@@ -50,70 +51,86 @@ export default function Sidebar({ children }: { children: React.ReactNode }) {
           className="drawer-overlay"
         ></label>
         <div className="flex min-h-full flex-col justify-between items-start bg-base-200 is-drawer-close:w-14 is-drawer-open:w-64">
-          {/* Sidebar content here */}
           <ul className="menu w-full grow">
-            {/* List item */}
             <li>
-              <button
-                className="is-drawer-close:tooltip is-drawer-close:tooltip-right btn btn-primary btn-ghost p-0 flex flex-row justify-start align-center is-drawer-close:justify-center is-drawer-close:px-0 px-4 text-base-content/75 hover:text-white"
-                data-tip="Play"
+              <Link
+                href="/"
+                className={`is-drawer-close:tooltip is-drawer-close:tooltip-right btn btn-primary btn-ghost p-0 flex flex-row justify-start align-center is-drawer-close:justify-center is-drawer-close:px-0 px-4 my-1 ${
+                  pathname === '/' 
+                    ? 'bg-primary text-primary-content pointer-events-none' 
+                    : 'text-base-content/75 hover:text-white'
+                }`}
+                data-tip="Home"
+                aria-disabled={pathname === '/'}
               >
                 <Gamepad2 className="my-1.5 inline-block size-4" />
-                <span className="is-drawer-close:hidden">Play</span>{' '}
-              </button>
+                <span className="is-drawer-close:hidden">Home</span>{' '}
+              </Link>
             </li>
             <li>
-              <button
-                className="is-drawer-close:tooltip is-drawer-close:tooltip-right btn btn-primary btn-ghost p-0 flex flex-row justify-start align-center is-drawer-close:justify-center is-drawer-close:px-0 px-4 text-base-content/75 hover:text-white"
+              <Link
+                href="/dictionary"
+                className={`is-drawer-close:tooltip is-drawer-close:tooltip-right btn btn-primary btn-ghost p-0 flex flex-row justify-start align-center is-drawer-close:justify-center is-drawer-close:px-0 px-4 my-1 ${
+                  pathname === '/dictionary'
+                    ? 'bg-primary text-primary-content pointer-events-none'
+                    : 'text-base-content/75 hover:text-white'
+                }`}
                 data-tip="Dictionary"
+                aria-disabled={pathname === '/dictionary'}
               >
-                <BookOpenText className="my-1.5 inline-block size-4 " />
+                <BookOpenText className="my-1 inline-block size-4 " />
                 <span className="is-drawer-close:hidden">Dictionary</span>{' '}
-              </button>
+              </Link>
             </li>
             <li>
-              <button
-                className="is-drawer-close:tooltip is-drawer-close:tooltip-right btn btn-primary btn-ghost p-0 flex flex-row justify-start align-center is-drawer-close:justify-center is-drawer-close:px-0 px-4 text-base-content/75 hover:text-white"
+              <Link
+                href="/scrabble-solver"
+                className={`is-drawer-close:tooltip is-drawer-close:tooltip-right btn btn-primary btn-ghost p-0 flex flex-row justify-start align-center is-drawer-close:justify-center is-drawer-close:px-0 px-4 my-1.5 ${
+                  pathname === '/scrabble-solver'
+                    ? 'bg-primary text-primary-content pointer-events-none'
+                    : 'text-base-content/75 hover:text-white'
+                }`}
                 data-tip="Scrabble Solver"
+                aria-disabled={pathname === '/scrabble-solver'}
               >
                 <Puzzle className="my-1.5 inline-block size-4 " />
                 <span className="is-drawer-close:hidden">
                   Scrabble Solver
                 </span>{' '}
-              </button>
+              </Link>
             </li>
           </ul>
 
-            <ul className="menu w-full">
-              <li>
-                <button
+          <ul className="menu w-full">
+            <li>
+              <button
                 className="is-drawer-close:tooltip is-drawer-close:tooltip-right btn btn-primary btn-ghost p-0 flex flex-row justify-start align-center is-drawer-close:justify-center is-drawer-close:px-0 px-4 text-base-content/75 hover:text-white"
-                  data-tip="Toggle Theme"
-                  onClick={toggleTheme}
-                >
-                                      <Moon className="my-1.5 inline-block size-4" />
+                data-tip="Toggle Theme"
+                onClick={toggleTheme}
+              >
+                <Moon className="my-1.5 inline-block size-4" />
 
-                  {/*theme === 'dark' ? (
+                {/*theme === 'dark' ? (
                     <Moon className="my-1.5 inline-block size-4" />
                   ) : (
                     <Sun className="my-1.5 inline-block size-4 " />
                   )*/}
-                  <span className="is-drawer-close:hidden">Theme</span>{' '}
-                </button>
-              </li>
-              <li>
-                <button
+                <span className="is-drawer-close:hidden">Theme</span>{' '}
+              </button>
+            </li>
+            <li>
+              <button
                 className="is-drawer-close:tooltip is-drawer-close:tooltip-right btn btn-secondary p-0 flex flex-row justify-start align-center is-drawer-close:justify-center is-drawer-close:px-0 px-4 my-2"
-                  data-tip="Toggle Theme"
-                  onClick={() => {alert('login modal')}}
-                >
-             
-                    <LogIn className="my-1.5 inline-block size-4 " />
-                
-                  <span className="is-drawer-close:hidden">Login</span>{' '}
-                </button>
-              </li>
-            </ul>
+                data-tip="Toggle Theme"
+                onClick={() => { alert('login modal') }}
+              >
+
+                <LogIn className="my-1.5 inline-block size-4 " />
+
+                <span className="is-drawer-close:hidden">Login</span>{' '}
+              </button>
+            </li>
+          </ul>
         </div>
       </div>
     </div>

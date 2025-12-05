@@ -79,12 +79,12 @@ export interface Tile {
 
 export interface BoardCell {
   type:
-    | TripleWordType
-    | DoubleWordType
-    | DoubleLetterType
-    | TripleLetterType
-    | CenterStarType
-    | NormalLetterType
+  | TripleWordType
+  | DoubleWordType
+  | DoubleLetterType
+  | TripleLetterType
+  | CenterStarType
+  | NormalLetterType
   row: number
   col: number
   currentTile: Tile | null
@@ -108,3 +108,18 @@ export interface ExtractedWord {
 }
 
 export type CurrentTurn = 'USER' | 'OPPONENT'
+
+export interface GameState {
+  squares: BoardCell[][]
+  userTiles: Tile[]
+  opponentTiles: Tile[]
+  tileBag: Tile[]
+  userScore: number
+  opponentScore: number
+  isFirstMove: boolean
+  currentTurn: CurrentTurn
+  pendingTiles: TileWithPosition[]
+  consecutivePasses: number
+  gameOver: boolean
+  winner: 'USER' | 'OPPONENT' | 'TIE' | null
+}
